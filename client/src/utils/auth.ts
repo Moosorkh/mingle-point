@@ -26,8 +26,7 @@ class AuthService {
     }
     try {
       const decoded = jwtDecode<JwtPayload>(token);
-      console.log("Decoded token:", decoded); // Add this debug log
-      return decoded; // Remove .data if your token doesn't have a data wrapper
+      return decoded;
     } catch (error) {
       console.error("Failed to decode token:", error);
       return null;
@@ -73,7 +72,7 @@ class AuthService {
     try {
       const decoded = jwtDecode<UserToken>(token);
       // Check if token is expired (with 5 minute buffer)
-      return decoded.exp > (Date.now() / 1000) - 300;
+      return decoded.exp > Date.now() / 1000 - 300;
     } catch {
       return false;
     }
@@ -81,9 +80,9 @@ class AuthService {
 
   refreshToken() {
     // Remove expired token
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     // Redirect to login
-    window.location.href = '/';
+    window.location.href = "/";
   }
 }
 

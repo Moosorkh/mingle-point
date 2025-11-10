@@ -5,8 +5,8 @@ import type IUserContext from "../interfaces/UserContext";
 import { Types } from "mongoose";
 import IUserDocument from "../interfaces/UserDocument.js";
 import { saveMessage, getMessages } from "../utils/chatbox.js";
-import type Context from "../interfaces/context.js"
-const MESSAGE_ADDED = 'MESSAGE_ADDED';
+import type Context from "../interfaces/context.js";
+const MESSAGE_ADDED = "MESSAGE_ADDED";
 const forbiddenException = new GraphQLError(
   "You are not authorized to perform this action.",
   {
@@ -41,17 +41,26 @@ const resolvers = {
           throw new GraphQLError("User not found.", {
             extensions: { code: "NOT_FOUND" },
           });
-        return user
-          .populate(["meetingSchedules", "pendingRequests", "followers", "following"])
-
+        return user.populate([
+          "meetingSchedules",
+          "pendingRequests",
+          "followers",
+          "following",
+        ]);
       }
       throw forbiddenException;
     },
-    messages: async (_: any, { sender, receiver }: { sender: string; receiver: string }) => {
-
+    messages: async (
+      _: any,
+      { sender, receiver }: { sender: string; receiver: string }
+    ) => {
       // Return messages from your data source
       const messages = await getMessages(sender, receiver);
-      return messages;
+      // Ensure timestamps are properly formatted as ISO strings
+      return messages.map((msg: any) => ({
+        ...msg.toJSON(),
+        timestamp: msg.timestamp ? new Date(msg.timestamp).toISOString() : new Date().toISOString(),
+      }));
     },
     users: async () => {
       // Return all users from your data source
@@ -74,7 +83,6 @@ const resolvers = {
       _parent: any,
       { email, password }: { email: string; password: string }
     ) => {
-      console.log(email);
       const user = await User.findOne({ email });
 
       if (!user || !(await user.isCorrectPassword(password))) {
@@ -174,15 +182,21 @@ const resolvers = {
     },
     addProfile: async (_parent: any, args: any, context: IUserContext) => {
       if (context.user) {
-
-        const user = await User.findByIdAndUpdate(context.user._id, { ...args }, { new: true, runValidators: true });
+        const user = await User.findByIdAndUpdate(
+          context.user._id,
+          { ...args },
+          { new: true, runValidators: true }
+        );
 
         return user;
-
       }
-      throw forbiddenException
+      throw forbiddenException;
     },
-    sendMessage: async (_: any, { content, username }: { content: string; username: string }, context: Context) => {
+    sendMessage: async (
+      _: any,
+      { content, username }: { content: string; username: string },
+      context: Context
+    ) => {
       if (!context.user || !context.user.username) {
         throw forbiddenException;
       }
@@ -190,7 +204,6 @@ const resolvers = {
       const message = await saveMessage(sender, username, content);
       try {
         await context.pubsub.publish(MESSAGE_ADDED, { messageAdded: message });
-        console.log('Message published successfully');
         return message;
       } catch (error) {
         console.error("Failed to publish message:", error);
@@ -199,52 +212,61 @@ const resolvers = {
     },
     updateProfile: async (_parent: any, args: any, context: IUserContext) => {
       if (!context.user) {
-          throw forbiddenException;
+        throw forbiddenException;
       }
-  
+
       try {
-          console.log('Update Profile Args:', args.profileData); // Log received data
-  
-          const updatedUser = await User.findByIdAndUpdate(
-              context.user._id,
-              {
-                  $set: {
-                      name: args.profileData.name,
-                      age: args.profileData.age,
-                      hobbies: args.profileData.hobbies || [],
-                      profilePicture: args.profileData.profilePicture,
-                  },
-              },
-              { new: true, runValidators: true }
-          );
-  
-          if (!updatedUser) {
-              throw new GraphQLError("User not found", {
-                  extensions: { code: "NOT_FOUND" },
-              });
-          }
-  
-          return updatedUser;
-      } catch (error) {
-          console.error("Update profile error:", error);
-          throw new GraphQLError("Failed to update profile", {
-              extensions: {
-                  code: "BAD_USER_INPUT",
-                  error: error instanceof Error ? error.message : 'Unknown error occurred',
-              },
+        const updatedUser = await User.findByIdAndUpdate(
+          context.user._id,
+          {
+            $set: {
+              name: args.profileData.name,
+              age: args.profileData.age,
+              hobbies: args.profileData.hobbies || [],
+              profilePicture: args.profileData.profilePicture,
+            },
+          },
+          { new: true, runValidators: true }
+        );
+
+        if (!updatedUser) {
+          throw new GraphQLError("User not found", {
+            extensions: { code: "NOT_FOUND" },
           });
+        }
+
+        return updatedUser;
+      } catch (error) {
+        console.error("Update profile error:", error);
+        throw new GraphQLError("Failed to update profile", {
+          extensions: {
+            code: "BAD_USER_INPUT",
+            error:
+              error instanceof Error ? error.message : "Unknown error occurred",
+          },
+        });
       }
-  },
+    },
   },
   Subscription: {
     messageAdded: {
       subscribe: (_: any, __: any, context: Context) => {
         return context.pubsub.asyncIterator(MESSAGE_ADDED);
       },
-      resolve: (payload: { messageAdded: any },_: any, context: Context) => {
+      resolve: (payload: { messageAdded: any }, _: any, context: Context) => {
         // Filter messages to only send to the intended receiver
-        if (context.user && (payload.messageAdded.receiver === context.user.username || payload.messageAdded.sender === context.user.username)) {
-          return payload.messageAdded;
+        if (
+          context.user &&
+          (payload.messageAdded.receiver === context.user.username ||
+            payload.messageAdded.sender === context.user.username)
+        ) {
+          // Ensure timestamp is properly formatted
+          return {
+            ...payload.messageAdded.toJSON(),
+            timestamp: payload.messageAdded.timestamp 
+              ? new Date(payload.messageAdded.timestamp).toISOString() 
+              : new Date().toISOString(),
+          };
         }
         return null;
       },

@@ -55,8 +55,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <h3 className="text-2xl font-semibold mb-6">Tell About Yourself...</h3>
+    <div className="max-w-2xl mx-auto p-6 bg-gray-800 rounded-lg shadow-lg border border-gray-700">
+      <h3 className="text-2xl font-semibold mb-6 text-white">Tell About Yourself...</h3>
       <form onSubmit={handleFormSubmit} className="space-y-4">
         <div>
           <input
@@ -64,7 +64,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
             placeholder="Add your name..."
             value={formState.name}
             onChange={handleChange}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500"
+            className="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
           />
         </div>
         <div>
@@ -74,7 +74,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
             placeholder="Add your age..."
             value={formState.age}
             onChange={handleChange}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500"
+            className="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
           />
         </div>
         <div>
@@ -83,7 +83,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
             placeholder="Add your hobbies (comma-separated)..."
             value={formState.hobbies}
             onChange={handleChange}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500"
+            className="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
           />
         </div>
         <div>
@@ -92,19 +92,19 @@ const ProfileForm: React.FC<ProfileFormProps> = ({ initialData }) => {
             placeholder="Add your profile picture link..."
             value={formState.profilePicture}
             onChange={handleChange}
-            className="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500"
+            className="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
           />
         </div>
 
         <button 
           type="submit"
-          className="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition-colors"
+          className="w-full bg-blue-500 text-white py-3 px-4 rounded-lg hover:bg-blue-600 transition-colors font-semibold"
         >
           Create Profile
         </button>
         
         {error && (
-          <div className="text-red-500 text-center mt-2">
+          <div className="text-red-400 text-center mt-2 bg-red-900 bg-opacity-50 p-3 rounded-lg">
             Something went wrong. Please try again.
           </div>
         )}

@@ -1,9 +1,14 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
+import { User } from "../interfaces/user";
 
-const Navigation = () => {
-  const { username, setIsLoggedIn } = useContext(UserContext);
+interface NavigationProps {
+  user: User;
+}
+
+const Navigation: React.FC<NavigationProps> = ({ user }) => {
+  const { setIsLoggedIn } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -29,7 +34,7 @@ const Navigation = () => {
           </Link>
         </div>
         <div className="flex items-center space-x-4">
-          <span className="text-white">Welcome, {username}!</span>
+          <span className="text-white">Welcome, {user.username}!</span>
           <Link to="/profile" className="text-white hover:text-blue-100">
             My Profile
           </Link>

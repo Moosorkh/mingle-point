@@ -13,7 +13,7 @@ function ProtectedLayout({ auth }: ProtectedLayoutProps) {
 
   return (
     <div>
-      <Navigation />
+      <Navigation user={auth.user} />
       <Outlet />
     </div>
   );
