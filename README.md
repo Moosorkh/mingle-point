@@ -25,7 +25,7 @@ Mingle Point is a cutting-edge dating application designed to help users find th
 
 ## Tech Stack
 
-- **Frontend**: React, Tailwind CSS
+- **Frontend**: React, Tailwind CSS 
 - **Backend**: Node.js, Express, GraphQL, MongoDB
 - **Authentication**: JWT (JSON Web Tokens)
 
