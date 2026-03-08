@@ -52,9 +52,13 @@ const resolvers = {
     },
     messages: async (
       _: any,
-      { sender, receiver }: { sender: string; receiver: string }
+      { sender, receiver }: { sender: string; receiver: string },
+      context: IUserContext
     ) => {
-      // Return messages from your data source
+      if (!context.user) throw forbiddenException;
+      if (context.user.username !== sender && context.user.username !== receiver) {
+        throw forbiddenException;
+      }
       const messages = await getMessages(sender, receiver);
       // Ensure timestamps are properly formatted as ISO strings
       return messages.map((msg: any) => ({
@@ -62,8 +66,8 @@ const resolvers = {
         timestamp: msg.timestamp ? new Date(msg.timestamp).toISOString() : new Date().toISOString(),
       }));
     },
-    users: async () => {
-      // Return all users from your data source
+    users: async (_: any, _args: any, context: IUserContext) => {
+      if (!context.user) throw forbiddenException;
       const users = await User.find({});
       return users;
     },

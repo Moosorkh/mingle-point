@@ -7,15 +7,11 @@ import { createClient } from 'graphql-ws';
 import {App} from './App';
 import './index.css';
 
-// Mock function to get token, replace with actual implementation
-const getToken = async () => {
-  // Simulate an async token fetch
-  return localStorage.getItem('token');
-};
+const getToken = async () => localStorage.getItem('token');
 
 // Create an HTTP link for queries and mutations
 const httpLink = new HttpLink({
-  uri: 'http://localhost:3001/graphql',
+  uri: import.meta.env.DEV ? 'http://localhost:3001/graphql' : `${window.location.origin}/graphql`,
 });
 
 const authLink = setContext(async (_, { headers = {} }: { headers?: Record<string, string> }) => {
@@ -29,7 +25,9 @@ const authLink = setContext(async (_, { headers = {} }: { headers?: Record<strin
 });
 // Create a WebSocket link for subscriptions
 const wsLink = new GraphQLWsLink(createClient({
-  url: 'ws://localhost:3001/graphql',
+  url: import.meta.env.DEV
+    ? 'ws://localhost:3001/graphql'
+    : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/graphql`,
   connectionParams: async () => {
     const token = await getToken(); 
     return {

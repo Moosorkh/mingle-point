@@ -9,7 +9,7 @@ import { useParams } from 'react-router-dom';
 const Profile = () => {
     const { userId } = useParams();
     const { data, loading } = useQuery(QUERY_USER, {
-        variables: { _id: userId }
+        variables: { id: userId }
     });
 
     if (loading) {
@@ -19,7 +19,7 @@ const Profile = () => {
     }
 
     const userProfile = data?.user;
-    const isOwnProfile = !userId || userProfile?._id === data?.user?._id;
+    const isOwnProfile = !userId;
     const hasProfile = userProfile && (userProfile.name || userProfile.age || userProfile.hobbies?.length > 0);
 
     return (

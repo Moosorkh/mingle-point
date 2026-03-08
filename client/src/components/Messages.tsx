@@ -27,12 +27,15 @@ function Messages({ sender, receiver }: { sender: string; receiver: string }) {
 
   useEffect(() => {
     if (subscriptionData && subscriptionData.messageAdded) {
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        subscriptionData.messageAdded,
-      ]);
+      const msg = subscriptionData.messageAdded;
+      if (
+        (msg.sender === sender && msg.receiver === receiver) ||
+        (msg.sender === receiver && msg.receiver === sender)
+      ) {
+        setMessages((prevMessages) => [...prevMessages, msg]);
+      }
     }
-  }, [subscriptionData]);
+  }, [subscriptionData, sender, receiver]);
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error.message}</p>;

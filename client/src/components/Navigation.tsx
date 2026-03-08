@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { User } from "../interfaces/user";
@@ -9,14 +9,11 @@ interface NavigationProps {
 
 const Navigation: React.FC<NavigationProps> = ({ user }) => {
   const { setIsLoggedIn } = useContext(UserContext);
-  const navigate = useNavigate();
 
   const handleLogout = () => {
-    // Remove token from localStorage
     localStorage.removeItem("token");
     setIsLoggedIn(false);
-    // Navigate to login page
-    navigate("/");
+    window.location.href = "/";
   };
 
   return (
