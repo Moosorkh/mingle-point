@@ -35,7 +35,7 @@ const Chat: React.FC<ChatProps> = ({ user }) => {
     setSelectedUser(username);
   };
 
-  const handleSendMessage = (message: string) => {
+    const handleSendMessage = () => {
     setNewMessage('');
   };
 
